@@ -1093,14 +1093,15 @@ ggsave( "C:/Users/ohler/Dropbox/Tim+Laura/IDE causal forest/figures/moderator_t-
 ###Combine a few partial dependency plots for a figure
 focal_vars <- c(
   "sand_0_60cm",
-  "ave.richness",
-  "seasonality_index"
+  "seasonality_index",
+  "soc_0_15cm"
 )
 
 var_labels <- c(
   sand_0_60cm = "Sand content (0–60 cm)",
-  ave.richness        = "Species richness",
-  seasonality_index   = "Seasonality"
+  seasonality_index   = "Seasonality",
+  soc_0_15cm = "Soil organic matter"
+  
 )
 
 get_pd_df <- function(mod, v, X, pred_fun, model_name) {
@@ -1198,7 +1199,7 @@ plot_one_variable <- function(dat, var, lab) {
       scales = "free_y"
     ) +
     xlab(lab) +
-    ylim(-60,5)+#RF T-learner species richness goes way lower than this limit
+    ylim(-45,0)+#RF T-learner species richness goes way lower than this limit
     theme_base() +
     theme(
       panel.background = element_rect(fill = "white", color = "grey50"),
@@ -1222,10 +1223,10 @@ p_sand <- plot_one_variable(
   "Sand content (0–60 cm)"
 )
 
-p_rich <- plot_one_variable(
+p_soc <- plot_one_variable(
   pd_all,
-  "ave.richness",
-  "Species richness"
+  "soc_0_15cm",
+  "Soil organic matter"
 )
 
 p_seas <- plot_one_variable(
@@ -1236,7 +1237,7 @@ p_seas <- plot_one_variable(
 
 
 
-(p_sand / p_rich / p_seas) +
+(p_sand  / p_seas/ p_soc) +
   plot_layout(heights = c(1, 1, 1))
 
 
