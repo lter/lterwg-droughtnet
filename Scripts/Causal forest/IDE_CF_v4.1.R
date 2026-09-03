@@ -615,7 +615,7 @@ vars <- colnames(X)
 p <- length(vars)
 M <- matrix(0, p, p, dimnames = list(vars, vars))
 diag(M) <- NA
-
+write.csv(M, "C:/Users/ohler/Downloads/temp.csv")
 
 for (nm in names(vals)) {
   parts <- strsplit(nm, ":")[[1]]
