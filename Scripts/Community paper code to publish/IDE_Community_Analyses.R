@@ -7,7 +7,7 @@
 ###Feb 2024 updating to include new dominance analyses
 ####Dec 2024, new data using 4 years now.
 ####Nov 2025, finalizing analyses - removed grass from multiple regression.
-#####July 2006, UGH, redoing with most up to date dataset.
+#####July 2026, UGH, redoing with most up to date dataset.
 
 library(tidyverse)
 library(codyn)
@@ -279,9 +279,15 @@ ggplot(data=deltarac4yrs2, aes(x=as.factor(n_treat_years), y=gains, color=trt))+
 
 unique(deltarac4yrs2$site_code) #97 datasets
 
+ggplot(data=deltarac4yrs2, aes(x=rank_change))+
+  geom_histogram()
+
 detlarac4yrs_allyears<-deltarac4yrs2 %>% 
   right_join(drtyears)
 unique(detlarac4yrs_allyears$site_code)
+
+
+
 
 #write.csv(deltarac4yrs2, "C:\\Users\\mavolio2\\Dropbox\\IDE (1)\\papers\\Community-comp_change\\Analyses in SAS\\CommunityData_DrtbyTime_forSAS_withdom2_July26.csv", row.names=F)
 #write.csv(detlarac4yrs_allyears, "C:\\Users\\mavolio2\\Dropbox\\IDE (1)\\papers\\Community-comp_change\\Analyses in SAS\\CommunityData_DrtbyTime_forSAS_withdom2_July26_allyears.csv", row.names=F)
@@ -544,6 +550,10 @@ RRall<-RRRac%>%
 
 
 length(unique(RRall$site_code))
+ggplot(data=RRall, aes(x=RR))+
+  geom_histogram()+
+  facet_wrap(~measure)
+
 
 ###
 ##dom change by site. 
