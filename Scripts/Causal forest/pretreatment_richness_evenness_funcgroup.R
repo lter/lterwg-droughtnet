@@ -5,7 +5,7 @@ library(codyn)
 
 
 cover_ppt <- read.csv("C:/Users/ohler/Dropbox/IDE/data_processed/cover_ppt_2026-03-27.csv")%>%
-  dplyr::select(site_code, block, plot, subplot, Taxon, functional_group, ps_path, n_treat_years, max_cover)%>%
+  dplyr::select(site_code, block, plot, subplot, Taxon, functional_group, ps_path, local_provenance, n_treat_years, max_cover)%>%
   subset(n_treat_years == "0")
 
 cover_ppt$functional_group_revised <- ifelse(cover_ppt$functional_group == "GRASS", "GRAMINOID", cover_ppt$functional_group)
@@ -47,6 +47,24 @@ perc_c4 <- temp%>%
   dplyr::summarise(percent_c4 = mean(percent_c4))
 
 
+
+###same for native/invasive
+native_sum <- cover_ppt%>%
+  group_by(site_code, block, plot, subplot, local_provenance)%>%
+  dplyr::summarise(native_cover = sum(max_cover))%>%
+  subset(local_provenance == "NAT")
+
+temp <- left_join(all_sum, native_sum, by = c("site_code", "block", "plot", "subplot")) 
+
+temp$native_cover <- ifelse(is.na(temp$native_cover)==TRUE, 0, temp$native_cover)
+temp$percent_native <- temp$native_cover/temp$all_cover
+
+perc_native <- temp%>%
+  group_by(site_code)%>%
+  dplyr::summarise(percent_native = mean(percent_native))
+
+
+
 ######now make same df for species richness
 
 #ave.richness <- cover_ppt%>%
@@ -69,7 +87,9 @@ ave.evenness.richness <- cover_ppt%>%
 
 
 
+
 pretreatment_community_info <- left_join(perc_gram,perc_c4, by = "site_code")%>%
+                      left_join(perc_native)%>%
                       left_join( ave.evenness.richness, by = "site_code")
 
 
