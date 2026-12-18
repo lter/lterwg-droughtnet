@@ -8,6 +8,7 @@
 ####Dec 2024, new data using 4 years now.
 ####Nov 2025, finalizing analyses - removed grass from multiple regression.
 #####July 2026, UGH, redoing with most up to date dataset.
+###Dec 2026, getting rarefied richness. 
 
 library(tidyverse)
 library(codyn)
@@ -121,19 +122,42 @@ precipcv<-read.csv("climate\\climate_mean_annual_by_site_v4.csv") %>%
   mutate(MAT2=ifelse(site_code=="docker.au", 14, ifelse(site_code=='lygraold.no',7.4, ifelse(site_code=='lygraint.no', 7.4, MAT))))
 
 
-#site richness
+#rarefied site richness
 rich_0_site<-dat3 %>% 
   filter(n_treat_years==0) %>% 
-  group_by(site_code, Taxon) %>% 
-  summarize(mcov=mean(max_cover))
+  select(site_code, replicate) %>%
+  unique() |> 
+  group_by(site_code) |> 
+  summarize(n=length(site_code))
 
-siterichness<-community_structure(df=rich_0_site, abundance.var = 'mcov', replicate.var = 'site_code') 
+minplots<-min(rich_0_site$n)
+
+# siterichness<-community_structure(df=rich_0_site, abundance.var = 'mcov', replicate.var = 'site_code') 
+
+sc<-unique(dat3$site_code)
+
+yr0<-dat3 |> 
+ filter(n_treat_years==0)
+
+for (i in length(sc){
+  
+  subset<-yr0%>%
+    filter(site_code==sc[i])
+  
+  wide<-subset %>% 
+    select(site_code, year, n_treat_years, trt, replicate, Taxon, max_cover)%>%
+    pivot_wider(names_from = "Taxon", values_from = "max_cover", values_fill=0)
+  
+  rarefy(wide[,])
+  
+}
+
 
 
 # Calculating DCi to identify dominant species ----------------------------
 
 ## 1) Need to add in zeros
-sc<-unique(dat3$site_code)
+
 
 datfilled<-data.frame()
 
