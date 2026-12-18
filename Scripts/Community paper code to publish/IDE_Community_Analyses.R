@@ -132,27 +132,44 @@ rich_0_site<-dat3 %>%
 
 minplots<-min(rich_0_site$n)
 
-# siterichness<-community_structure(df=rich_0_site, abundance.var = 'mcov', replicate.var = 'site_code') 
+# rich_0_site_old<-dat3 %>% 
+#   filter(n_treat_years==0) %>% 
+#   group_by(site_code, Taxon) %>%
+#   summarize(mcov=mean(max_cover))
+# 
+# siterichness<-community_structure(df=rich_0_site_old, abundance.var = 'mcov', replicate.var = 'site_code') 
 
 sc<-unique(dat3$site_code)
+rrich<-data.frame()
 
 yr0<-dat3 |> 
- filter(n_treat_years==0)
+ filter(n_treat_years==0) |> 
+  mutate(present=ifelse(max_cover>0, 1, 0))
 
-for (i in length(sc){
+for (i in 1:length(sc)){
   
   subset<-yr0%>%
     filter(site_code==sc[i])
   
   wide<-subset %>% 
-    select(site_code, year, n_treat_years, trt, replicate, Taxon, max_cover)%>%
-    pivot_wider(names_from = "Taxon", values_from = "max_cover", values_fill=0)
+    select(site_code, replicate, Taxon, present)%>%
+    pivot_wider(names_from = "Taxon", values_from = "present", values_fill=0)
   
-  rarefy(wide[,])
+  est<-specaccum(wide[,3:ncol(wide)])
+  est2<-as.data.frame(est$rich) |> 
+    rownames_to_column(var='plot') |> 
+    rename(estrich=`est$rich`) |> 
+    mutate(site_code=sc[i])
   
+  rrich<-rrich |> 
+    bind_rows(est2)
 }
 
-
+#the min number of plots is 4
+siterichness<-rrich |> 
+  filter(plot==4) |> 
+  rename(richness=estrich) |> 
+  select(-plot)
 
 # Calculating DCi to identify dominant species ----------------------------
 
@@ -226,6 +243,7 @@ sc<-unique(datfilled$site_code)
 
 deltaracs<-data.frame()
 deltadom<-data.frame()
+deltamult<-data.frame()
 
 for (i in 1:length(sc)){
 
@@ -252,6 +270,15 @@ for (i in 1:length(sc)){
   
     deltaracs<-deltaracs %>% 
     bind_rows(change_ranks)
+    
+    change_mult<-multivariate_change(df=subset, time.var="year", species.var = "Taxon", abundance.var = "max_cover", replicate.var="replicate", treatment.var="trt", reference.time =  as.integer(pretrt)) %>% 
+      select(-year) %>% 
+      left_join(nyear) %>% 
+      rename(year=year2) %>% 
+      mutate(site_code=scode)
+    
+    deltamult<-deltamult %>% 
+      bind_rows(change_mult)
   
   domsp<-filter(DCi, site_code==sc[i])
   domsp<-domsp$Taxon
@@ -271,6 +298,9 @@ for (i in 1:length(sc)){
   
 }
 
+
+
+
 # doing stats on change ---------------------------------------------------
 
 #Are C-T rates of change different from one-another and do they differ over time
@@ -278,6 +308,7 @@ for (i in 1:length(sc)){
 
 deltarac4yrs<-deltaracs %>% 
   left_join(deltadom) %>% 
+  left_join(deltamult)
   filter(n_treat_years<5) 
 
 uniquereps<-deltarac4yrs %>%
@@ -313,8 +344,8 @@ unique(detlarac4yrs_allyears$site_code)
 
 
 
-#write.csv(deltarac4yrs2, "C:\\Users\\mavolio2\\Dropbox\\IDE (1)\\papers\\Community-comp_change\\Analyses in SAS\\CommunityData_DrtbyTime_forSAS_withdom2_July26.csv", row.names=F)
-#write.csv(detlarac4yrs_allyears, "C:\\Users\\mavolio2\\Dropbox\\IDE (1)\\papers\\Community-comp_change\\Analyses in SAS\\CommunityData_DrtbyTime_forSAS_withdom2_July26_allyears.csv", row.names=F)
+#write.csv(deltarac4yrs2, "C:\\Users\\mavolio2\\Dropbox\\IDE (1)\\papers\\Community-comp_change\\Analyses in SAS\\CommunityData_DrtbyTime_forSAS_withdom2_Dec26.csv", row.names=F)
+#write.csv(detlarac4yrs_allyears, "C:\\Users\\mavolio2\\Dropbox\\IDE (1)\\papers\\Community-comp_change\\Analyses in SAS\\CommunityData_DrtbyTime_forSAS_withdom2_Dec26_allyears.csv", row.names=F)
 
 
 #adjust P-values for treat effect
